@@ -79,7 +79,7 @@ jobs:
     runs-on: ubuntu-latest
     if: github.event.inputs.action == 'apply'
     needs: [terraform-plan]
-    environment: production
+    environment: dev
     
     steps:
     - name: Checkout code
@@ -122,7 +122,7 @@ jobs:
     name: Terraform Destroy
     runs-on: ubuntu-latest
     if: github.event.inputs.action == 'destroy'
-    environment: production
+    environment: dev
     
     steps:
     - name: Checkout code
