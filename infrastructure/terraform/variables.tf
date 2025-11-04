@@ -22,15 +22,8 @@ variable "data_extraction_schedule" {
   type        = string
   default     = "rate(5 minutes)"
 }
-
-variable "emr_instance_type" {
-  description = "EMR instance type for the cluster"
-  type        = string
-  default     = "m5.xlarge"
-}
-
-variable "emr_instance_count" {
-  description = "Number of EMR instances"
-  type        = number
-  default     = 3
+variable "ingestor_package_name" {
+    description = "Name of the package to be used in Lambda functions"
+    type        = string
+    default = "ingestor_lambda.zip"
 }
