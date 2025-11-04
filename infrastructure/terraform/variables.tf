@@ -23,7 +23,7 @@ variable "data_extraction_schedule" {
   default     = "rate(5 minutes)"
 }
 variable "ingestor_package_name" {
-    description = "Name of the package to be used in Lambda functions"
-    type        = string
-    default = "ingestor_lambda.zip"
+  description = "Name of the package to be used in Lambda functions"
+  type        = string
+  default     = "ingestor_lambda.zip"
 }

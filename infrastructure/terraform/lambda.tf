@@ -10,10 +10,10 @@ data "archive_file" "data_extractor_zip" {
 resource "aws_lambda_function" "data_extractor" {
   filename         = data.archive_file.data_extractor_zip.output_path
   function_name    = "${local.name_prefix}-data-extractor"
-  role            = aws_iam_role.data_extractor_lambda_role.arn
-  handler         = "lambda_handler.handle"
-  runtime         = "python3.13"
-  timeout         = 300
+  role             = aws_iam_role.data_extractor_lambda_role.arn
+  handler          = "lambda_handler.handle"
+  runtime          = "python3.13"
+  timeout          = 300
   source_code_hash = data.archive_file.data_extractor_zip.output_base64sha256
 
   environment {

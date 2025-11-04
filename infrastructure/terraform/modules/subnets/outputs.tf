@@ -7,16 +7,16 @@ output "subnet_details" {
   description = "Map of subnet details with subnet ID as key"
   value = {
     for subnet in data.aws_subnet.selected : subnet.id => {
-      id                = subnet.id
-      arn               = subnet.arn
-      cidr_block        = subnet.cidr_block
-      availability_zone = subnet.availability_zone
-      vpc_id            = subnet.vpc_id
-      tags              = subnet.tags
-      map_public_ip_on_launch = subnet.map_public_ip_on_launch
+      id                              = subnet.id
+      arn                             = subnet.arn
+      cidr_block                      = subnet.cidr_block
+      availability_zone               = subnet.availability_zone
+      vpc_id                          = subnet.vpc_id
+      tags                            = subnet.tags
+      map_public_ip_on_launch         = subnet.map_public_ip_on_launch
       assign_ipv6_address_on_creation = subnet.assign_ipv6_address_on_creation
-      ipv6_cidr_block   = subnet.ipv6_cidr_block
-      state             = subnet.state
+      ipv6_cidr_block                 = subnet.ipv6_cidr_block
+      state                           = subnet.state
     }
   }
 }

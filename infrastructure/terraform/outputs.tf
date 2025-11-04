@@ -25,10 +25,6 @@ output "data_extractor_lambda_arn" {
   value       = aws_lambda_function.data_extractor.arn
 }
 
-output "data_processor_lambda_arn" {
-  description = "ARN of the data processor Lambda function"
-  value       = aws_lambda_function.data_processor.arn
-}
 
 # EventBridge outputs
 output "data_extraction_schedule_arn" {
@@ -40,9 +36,9 @@ output "data_extraction_schedule_arn" {
 output "architecture_summary" {
   description = "Summary of the deployed data pipeline architecture"
   value = {
-    data_flow = "Reddit/Coinbase APIs → Lambda Extractor → S3 Raw Data → Lambda Processor → S3 Processed Data"
-    schedule = var.data_extraction_schedule
-    raw_data_bucket = aws_s3_bucket.data_bucket.bucket
+    data_flow             = "Reddit/Coinbase APIs → Lambda Extractor → S3 Raw Data → Lambda Processor → S3 Processed Data"
+    schedule              = var.data_extraction_schedule
+    raw_data_bucket       = aws_s3_bucket.data_bucket.bucket
     processed_data_bucket = aws_s3_bucket.processed_data_bucket.bucket
   }
 }
