@@ -28,9 +28,11 @@ resource "aws_iam_policy" "data_extractor_s3_policy" {
         Effect = "Allow"
         Action = [
           "s3:PutObject",
-          "s3:PutObjectAcl"
+          "s3:PutObjectAcl",
+          "s3:ListBucket",
+          "s3:GetObject"
         ]
-        Resource = "${aws_s3_bucket.data_bucket.arn}/raw-data/*"
+        Resource = "${aws_s3_bucket.data_bucket.arn}/*"
       }
     ]
   })

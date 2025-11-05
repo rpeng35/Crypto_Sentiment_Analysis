@@ -8,16 +8,6 @@ output "data_bucket_arn" {
   value       = aws_s3_bucket.data_bucket.arn
 }
 
-output "processed_data_bucket_name" {
-  description = "Name of the S3 bucket for processed data storage"
-  value       = aws_s3_bucket.processed_data_bucket.bucket
-}
-
-output "processed_data_bucket_arn" {
-  description = "ARN of the S3 bucket for processed data storage"
-  value       = aws_s3_bucket.processed_data_bucket.arn
-}
-
 output "data_extractor_lambda_arn" {
   description = "ARN of the data extractor Lambda function"
   value       = aws_lambda_function.data_extractor.arn
