@@ -1,4 +1,3 @@
-# Global variables for the data pipeline infrastructure
 variable "project_name" {
   description = "Name of the project"
   type        = string

@@ -1,10 +1,8 @@
-# S3 bucket for storing raw data from APIs
 resource "aws_s3_bucket" "data_bucket" {
   bucket = "${local.name_prefix}-data-bucket"
   tags   = local.common_tags
 }
 
-# S3 bucket versioning
 resource "aws_s3_bucket_versioning" "data_bucket_versioning" {
   bucket = aws_s3_bucket.data_bucket.id
   versioning_configuration {
@@ -12,7 +10,6 @@ resource "aws_s3_bucket_versioning" "data_bucket_versioning" {
   }
 }
 
-# S3 bucket server-side encryption
 resource "aws_s3_bucket_server_side_encryption_configuration" "data_bucket_encryption" {
   bucket = aws_s3_bucket.data_bucket.id
 
@@ -23,7 +20,6 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "data_bucket_encry
   }
 }
 
-# S3 bucket public access block
 resource "aws_s3_bucket_public_access_block" "data_bucket_pab" {
   bucket = aws_s3_bucket.data_bucket.id
 
@@ -33,14 +29,11 @@ resource "aws_s3_bucket_public_access_block" "data_bucket_pab" {
   restrict_public_buckets = true
 }
 
-# S3 bucket for processed data
 resource "aws_s3_bucket" "processed_data_bucket" {
   bucket = "${local.name_prefix}-processed-data-bucket"
   tags   = local.common_tags
 }
 
-
-# S3 bucket server-side encryption for processed data
 resource "aws_s3_bucket_server_side_encryption_configuration" "processed_data_bucket_encryption" {
   bucket = aws_s3_bucket.processed_data_bucket.id
 
@@ -51,7 +44,6 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "processed_data_bu
   }
 }
 
-# S3 bucket public access block for processed data
 resource "aws_s3_bucket_public_access_block" "processed_data_bucket_pab" {
   bucket = aws_s3_bucket.processed_data_bucket.id
 

@@ -17,7 +17,6 @@ provider "aws" {
   region = var.aws_region
 }
 
-# Get subnets for the infrastructure
 module "subnets" {
   source = "./modules/subnets"
 }
