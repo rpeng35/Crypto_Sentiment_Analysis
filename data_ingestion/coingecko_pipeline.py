@@ -1,6 +1,6 @@
 import requests
 import json
-from datetime import datetime
+from datetime import datetime, timezone
 import boto3
 
 COINS = ["bitcoin", "ethereum", "solana", "dogecoin", "cardano"]
@@ -12,7 +12,7 @@ def fetch_prices():
     response = requests.get(url, params=params)
     response.raise_for_status()
     data = response.json()
-    timestamp = datetime.utcnow().isoformat()
+    timestamp = datetime.now(timezone.utc).isoformat()
 
     results = []
     for coin, info in data.items():
@@ -25,8 +25,8 @@ def fetch_prices():
 
 def save_to_s3(data):
     s3 = boto3.client("s3")
-    bucket = "your-team-bucket"  # Replace later with your actual bucket
-    key = f"raw/coinbase/{datetime.utcnow().strftime('%Y-%m-%d_%H-%M-%S')}.json"
+    bucket = "your-team-bucket"  # Replace with your actual bucket
+    key = f"raw/coinbase/{datetime.now(timezone.utc).strftime('%Y-%m-%d_%H-%M-%S')}.json"
 
     s3.put_object(
         Bucket=bucket,
