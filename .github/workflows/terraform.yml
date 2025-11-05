@@ -2,6 +2,8 @@ name: Terraform Deployment
 
 on:
   workflow_dispatch:
+    branches:
+      - '**'
     inputs:
       action:
         description: 'Terraform action to perform'
