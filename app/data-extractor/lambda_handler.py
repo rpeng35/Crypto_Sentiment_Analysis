@@ -1,3 +1,4 @@
+import requests
 def handle(event, context):
     # Your data extraction logic here
     return {
