@@ -1,7 +1,7 @@
+from datetime import datetime, timezone
 import requests
 import json
-from datetime import datetime, timezone
-import boto3
+from save_to_s3 import save_to_s3  # import your friend's function
 
 COINS = ["bitcoin", "ethereum", "solana", "dogecoin", "cardano"]
 CURRENCY = "usd"
@@ -23,24 +23,17 @@ def fetch_prices():
         })
     return results
 
-def save_to_s3(data):
-    s3 = boto3.client("s3")
-    bucket = "your-team-bucket"  # Replace with your actual bucket
-    key = f"raw/coinbase/{datetime.now(timezone.utc).strftime('%Y-%m-%d_%H-%M-%S')}.json"
-
-    s3.put_object(
-        Bucket=bucket,
-        Key=key,
-        Body=json.dumps(data),
-        ContentType="application/json"
-    )
-    print(f"Uploaded data to s3://{bucket}/{key}")
-
 def main():
     data = fetch_prices()
     print(json.dumps(data, indent=2))
-    # Uncomment this when ready to upload:
-    # save_to_s3(data)
+
+    result = save_to_s3(
+        data=data,
+        source_name="coingecko",
+        prefix="raw/crypto",
+        compress=True
+    )
+    print(f"✅ Uploaded to s3://{result['bucket']}/{result['key']} ({result['size_bytes']} bytes)")
 
 if __name__ == "__main__":
     main()
