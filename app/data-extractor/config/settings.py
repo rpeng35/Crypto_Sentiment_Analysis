@@ -3,8 +3,8 @@ import os
 COINS = ["bitcoin", "ethereum", "solana", "dogecoin", "cardano"]
 CURRENCY = "usd"
 
-S3_BUCKET = os.getenv("S3_BUCKET", "sparkling-water-dev-data-bucket")
-PREFIX = "raw/crypto"
+S3_BUCKET = os.getenv("DATA_BUCKET_NAME", "sparkling-water-dev-data-bucket")
+PREFIX = "raw"
 COMPRESS = True
 
 # Reddit settings

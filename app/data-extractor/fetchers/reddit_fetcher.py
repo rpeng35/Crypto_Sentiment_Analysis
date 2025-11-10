@@ -2,7 +2,7 @@ import os
 from datetime import datetime, timezone
 from typing import List, Dict
 import praw
-from config.settings import SUBREDDITS, POST_LIMIT
+from config.settings import REDDIT_CLIENT_ID, REDDIT_CLIENT_SECRET, REDDIT_USER_AGENT, SUBREDDITS, POST_LIMIT
 
 def fetch_reddit_posts() -> List[Dict]:
     """
@@ -12,9 +12,9 @@ def fetch_reddit_posts() -> List[Dict]:
         List[Dict]: Each dict contains post id, title, text, subreddit, timestamp, upvotes, and number of comments.
     """
     reddit = praw.Reddit(
-        client_id=os.getenv("REDDIT_CLIENT_ID", "dt_dYKxw1DB7AmfonkwhUg"),
-        client_secret=os.getenv("REDDIT_CLIENT_SECRET", "b2s54neEcI0H9y4XdLOrKLv8y8HB3Q"),
-        user_agent=os.getenv("REDDIT_USER_AGENT", "sparkling-water-bot")
+        client_id=REDDIT_CLIENT_ID,
+        client_secret=REDDIT_CLIENT_SECRET,
+        user_agent=REDDIT_USER_AGENT
     )
 
     results: List[Dict] = []
