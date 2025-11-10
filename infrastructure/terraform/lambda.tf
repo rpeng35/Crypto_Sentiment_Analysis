@@ -49,9 +49,15 @@ resource "aws_lambda_function" "data_extractor" {
   environment {
     variables = {
       DATA_BUCKET_NAME = aws_s3_bucket.data_bucket.bucket
+      REDDIT_CLIENT_ID = ""
+      REDDIT_CLIENT_SECRET = ""
     }
   }
-
+  lifecycle {
+    ignore_changes = [
+          environment, # This would prevent any environment variable changes
+    ]
+  }
   tags = local.common_tags
 }
 
