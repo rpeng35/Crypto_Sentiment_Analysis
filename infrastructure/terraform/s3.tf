@@ -20,6 +20,19 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "data_bucket_encry
   }
 }
 
+resource "aws_s3_bucket_lifecycle_configuration" "data_bucket_lifecycle" {
+  bucket = aws_s3_bucket.data_bucket.id
+
+  rule {
+    id     = "expire_objects"
+    status = "Enabled"
+
+    expiration {
+      days = 7
+    }
+  }
+}
+
 resource "aws_s3_bucket_public_access_block" "data_bucket_pab" {
   bucket = aws_s3_bucket.data_bucket.id
 
@@ -59,4 +72,17 @@ resource "aws_s3_bucket_public_access_block" "emr_logs_bucket_pab" {
   block_public_policy     = true
   ignore_public_acls      = true
   restrict_public_buckets = true
+}
+
+resource "aws_s3_bucket_lifecycle_configuration" "emr_logs_lifecycle" {
+  bucket = aws_s3_bucket.emr_logs_bucket.id
+
+  rule {
+    id     = "expire_objects"
+    status = "Enabled"
+
+    expiration {
+      days = 7
+    }
+  }
 }
