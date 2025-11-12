@@ -89,6 +89,8 @@ resource "aws_iam_policy" "emr_serverless_s3_policy" {
           "s3:DeleteObject"
         ]
         Resource = [
+          "${aws_s3_bucket.data_bucket.arn}",
+          "${aws_s3_bucket.emr_logs_bucket.arn}",
           "${aws_s3_bucket.data_bucket.arn}/*",
           "${aws_s3_bucket.emr_logs_bucket.arn}/*"
         ]
