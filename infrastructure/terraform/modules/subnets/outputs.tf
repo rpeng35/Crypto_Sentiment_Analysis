@@ -46,3 +46,8 @@ output "availability_zones" {
   description = "List of availability zones for the retrieved subnets"
   value       = distinct([for subnet in data.aws_subnet.selected : subnet.availability_zone])
 }
+
+output "default_security_group_id" {
+  description = "ID of the default security group in the VPC"
+  value       = data.aws_security_group.selected.id
+}

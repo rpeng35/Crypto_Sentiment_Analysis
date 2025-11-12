@@ -44,3 +44,11 @@ data "aws_subnet" "selected" {
   for_each = toset(data.aws_subnets.selected.ids)
   id       = each.value
 }
+
+data aws_security_group "selected" {
+  vpc_id = local.vpc_id
+  filter {
+    name   = "group-name"
+    values = ["default"]
+  }
+}
