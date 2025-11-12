@@ -87,6 +87,29 @@ resource "aws_iam_policy" "task_manager_emr_policy" {
   })
 }
 
+resource "aws_iam_policy" "task_manager_sqs_policy" {
+  name        = "${local.name_prefix}-task-manager-sqs-policy"
+  description = "Policy for task manager Lambda to consume SQS messages"
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect = "Allow"
+        Action = [
+          "sqs:ReceiveMessage",
+          "sqs:DeleteMessage",
+          "sqs:GetQueueAttributes"
+        ]
+        Resource = [
+          aws_sqs_queue.s3_notifications_queue.arn,
+          aws_sqs_queue.s3_notifications_dlq.arn
+        ]
+      }
+    ]
+  })
+}
+
 resource "aws_iam_policy" "task_manager_s3_policy" {
   name        = "${local.name_prefix}-task-manager-s3-policy"
   description = "Policy for task manager Lambda to read from S3 data bucket"
@@ -133,4 +156,9 @@ resource "aws_iam_role_policy_attachment" "task_manager_emr_attachment" {
 resource "aws_iam_role_policy_attachment" "task_manager_s3_attachment" {
   role       = aws_iam_role.task_manager_lambda_role.name
   policy_arn = aws_iam_policy.task_manager_s3_policy.arn
+}
+
+resource "aws_iam_role_policy_attachment" "task_manager_sqs_attachment" {
+  role       = aws_iam_role.task_manager_lambda_role.name
+  policy_arn = aws_iam_policy.task_manager_sqs_policy.arn
 }

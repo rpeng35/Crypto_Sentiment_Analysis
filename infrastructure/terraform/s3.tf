@@ -42,6 +42,19 @@ resource "aws_s3_bucket_public_access_block" "data_bucket_pab" {
   restrict_public_buckets = true
 }
 
+# S3 Bucket Notification for SQS Queue
+resource "aws_s3_bucket_notification" "data_bucket_notification" {
+  bucket = aws_s3_bucket.data_bucket.id
+
+  queue {
+    queue_arn = aws_sqs_queue.s3_notifications_queue.arn
+    events    = ["s3:ObjectCreated:*"]
+    filter_prefix = "raw/reddit/"
+  }
+
+  depends_on = [aws_sqs_queue_policy.s3_notifications_queue_policy]
+}
+
 # S3 Bucket for EMR Serverless Logs
 resource "aws_s3_bucket" "emr_logs_bucket" {
   bucket = "${local.name_prefix}-emr-logs-bucket"

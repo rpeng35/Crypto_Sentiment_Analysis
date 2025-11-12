@@ -114,7 +114,7 @@ resource "aws_lambda_function" "task_manager" {
   role             = aws_iam_role.task_manager_lambda_role.arn
   handler          = "lambda_handler.handle"
   runtime          = "python3.13"
-  timeout          = 300
+  timeout          = 60
   source_code_hash = data.archive_file.task_manager_zip.output_base64sha256
 
   environment {
@@ -122,6 +122,7 @@ resource "aws_lambda_function" "task_manager" {
       DATA_BUCKET_NAME = aws_s3_bucket.data_bucket.bucket
       EMR_APPLICATION_ID = aws_emrserverless_application.sparkling_water_app.id
       EMR_EXECUTION_ROLE_ARN = aws_iam_role.emr_serverless_execution_role.arn
+      SQS_QUEUE_URL = aws_sqs_queue.s3_notifications_queue.url
     }
   }
 
