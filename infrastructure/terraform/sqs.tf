@@ -5,7 +5,7 @@ resource "aws_sqs_queue" "s3_notifications_queue" {
   max_message_size          = 2048
   message_retention_seconds = 1209600 # 14 days
   receive_wait_time_seconds = 0
-  visibility_timeout_seconds = 60
+  visibility_timeout_seconds = 330
   
   # Configure redrive policy for failed messages
   redrive_policy = jsonencode({
@@ -55,7 +55,7 @@ resource "aws_lambda_event_source_mapping" "sqs_to_task_manager" {
   
   # Batch settings for processing multiple messages together
   batch_size                         = 50
-  maximum_batching_window_in_seconds = 300 # 5 minutes
+  maximum_batching_window_in_seconds = 30
   
   # Configure scaling behavior
   scaling_config {
