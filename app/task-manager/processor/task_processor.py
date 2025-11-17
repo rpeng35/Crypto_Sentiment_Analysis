@@ -3,7 +3,7 @@ import json
 import logging
 from typing import List, Dict, Any, Optional
 from datetime import datetime
-from config import AWS_REGION, DATA_BUCKET_NAME, EMR_SERVERLESS_APPLICATION_ID
+from config import AWS_REGION, DATA_BUCKET_NAME, EMR_SERVERLESS_APPLICATION_ID, EMR_EXECUTION_ROLE_ARN
 logger = logging.getLogger(__name__)
 
 class TaskProcessor:
@@ -64,10 +64,10 @@ class TaskProcessor:
     def submit_emr_job(self, partition: str, script_path: str) -> str:
         response = self.emr_serverless.start_job_run(
             applicationId=EMR_SERVERLESS_APPLICATION_ID,
-            executionRoleArn='arn:aws:iam::123456789012:role/EMRServerlessExecutionRole',  # Replace with actual role ARN
+            executionRoleArn=EMR_EXECUTION_ROLE_ARN,
             jobDriver={
                 'sparkSubmitJobDriver': {
-                    'entryPoint': f's3://{DATA_BUCKET_NAME}/{script_path}',  # Replace with actual path
+                    'entryPoint': f's3://{DATA_BUCKET_NAME}/{script_path}',
                     'entryPointArguments': [partition],
                     'sparkSubmitParameters': '--conf spark.executor.memory=2G --conf spark.executor.cores=2'
                 }
