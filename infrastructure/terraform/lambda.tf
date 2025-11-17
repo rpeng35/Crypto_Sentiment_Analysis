@@ -1,8 +1,7 @@
 # data extractor lambda
 resource "null_resource" "data_extractor_dependencies" {
   triggers = {
-    requirements = filemd5("${path.root}/../../app/data-extractor/requirements.txt")
-    lambda_code  = filemd5("${path.root}/../../app/data-extractor/lambda_handler.py")
+    always_run = timestamp()
   }
 
   provisioner "local-exec" {
@@ -72,8 +71,7 @@ resource "aws_lambda_permission" "allow_eventbridge_invoke_extractor" {
 # task manager lambda
 resource "null_resource" "task_manager_dependencies" {
   triggers = {
-    requirements = filemd5("${path.root}/../../app/task-manager/requirements.txt")
-    lambda_code  = filemd5("${path.root}/../../app/task-manager/lambda_handler.py")
+    always_run = timestamp()
   }
 
   provisioner "local-exec" {

@@ -3,7 +3,6 @@ import logging
 from processor.task_processor import TaskProcessor
 from config import SQS_QUEUE_URL
 
-# Configure logging
 logger = logging.getLogger(__name__)
 logger.setLevel(logging.INFO)
 
