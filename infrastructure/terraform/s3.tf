@@ -26,7 +26,9 @@ resource "aws_s3_bucket_lifecycle_configuration" "data_bucket_lifecycle" {
   rule {
     id     = "expire_objects"
     status = "Enabled"
-
+    filter {
+      prefix = "raw/"
+    }
     expiration {
       days = 7
     }
