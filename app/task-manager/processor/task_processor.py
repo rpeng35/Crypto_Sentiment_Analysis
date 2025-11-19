@@ -11,7 +11,7 @@ class TaskProcessor:
         self.emr_serverless = boto3.client('emr-serverless', region_name=AWS_REGION)
         self.event = event or {}
 
-    def __format_datetime_path(dt):
+    def __format_datetime_path(self, dt):
         return f"{dt.year:04d}/{dt.month:02d}/{dt.day:02d}/{dt.hour:02d}"
     
     def __parse_event(self):
