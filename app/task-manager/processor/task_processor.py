@@ -55,9 +55,19 @@ class TaskProcessor:
         }
         for partition, notifications in message_partitions.items():
             try:
+                print(partition)
+                running_jobs = self.emr_serverless.list_job_runs(
+                    applicationId=EMR_SERVERLESS_APPLICATION_ID,
+                    state=['SUBMITTED', 'PENDING', 'SCHEDULED', 'RUNNING', 'QUEUED'],
+                    mode="BATCH",
+                    maxResults=50
+                )
+                if partition in [job['name'] for job in running_jobs.get('jobRuns', [])]:
+                    logger.info(f"EMR job for partition {partition} is already running. Skipping submission.")
+                    response["completed"] +=1
+                    continue
                 self.submit_emr_job(partition=self.__format_datetime_path(partition), 
                                     script_path=EMR_SCRIPT_PATH)
-                print(partition)
                 response["completed"] +=1
             except Exception as ex:
                 logger.error(str(ex))
@@ -68,6 +78,7 @@ class TaskProcessor:
     
     def submit_emr_job(self, partition: str, script_path: str, entry_point_args=[]) -> str:
         response = self.emr_serverless.start_job_run(
+            name=partition,
             applicationId=EMR_SERVERLESS_APPLICATION_ID,
             executionRoleArn=EMR_EXECUTION_ROLE_ARN,
             jobDriver={
