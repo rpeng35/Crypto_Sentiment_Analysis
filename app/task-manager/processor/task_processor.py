@@ -59,7 +59,7 @@ class TaskProcessor:
                 formatted_partition = self.__format_datetime_path(partition)
                 running_jobs = self.emr_serverless.list_job_runs(
                     applicationId=EMR_SERVERLESS_APPLICATION_ID,
-                    state=['SUBMITTED', 'PENDING', 'SCHEDULED', 'RUNNING', 'QUEUED'],
+                    states=['SUBMITTED', 'PENDING', 'SCHEDULED', 'RUNNING', 'QUEUED'],
                     mode="BATCH",
                     maxResults=50
                 )
