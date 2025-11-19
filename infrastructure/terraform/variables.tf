@@ -41,14 +41,14 @@ variable "emr_serverless_min_capacity" {
 }
 
 variable "emr_serverless_max_capacity" {
-  description = "Maximum capacity for EMR Serverless application (cost optimization)"
+  description = "Maximum capacity for EMR Serverless application"
   type = object({
     cpu    = string
     memory = string
   })
   default = {
-    cpu    = "4 vCPU"
-    memory = "8 GB"
+    cpu    = "32 vCPU"
+    memory = "80 GB"
   }
 }
 

@@ -6,7 +6,7 @@ from config import SQS_QUEUE_URL
 logger = logging.getLogger(__name__)
 logger.setLevel(logging.INFO)
 
-def lambda_handler(event, context):
+def handle(event, context):
     try:
         task_processor = TaskProcessor(event)
         results = task_processor.process()

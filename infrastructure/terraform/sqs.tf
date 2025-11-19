@@ -1,10 +1,10 @@
 # SQS Queue for S3 notifications
 resource "aws_sqs_queue" "s3_notifications_queue" {
   name                      = "${local.name_prefix}-s3-notifications-queue"
-  delay_seconds             = 90
+  delay_seconds             = 0
   max_message_size          = 2048
   message_retention_seconds = 1209600 # 14 days
-  receive_wait_time_seconds = 0
+  receive_wait_time_seconds = 10
   visibility_timeout_seconds = 330
   
   # Configure redrive policy for failed messages
@@ -55,13 +55,11 @@ resource "aws_lambda_event_source_mapping" "sqs_to_task_manager" {
   
   # Batch settings for processing multiple messages together
   batch_size                         = 50
-  maximum_batching_window_in_seconds = 30
+  maximum_batching_window_in_seconds = 90
   
-  # Configure scaling behavior
   scaling_config {
-    maximum_concurrency = 50
+    maximum_concurrency = 2
   }
   
-  # Configure partial batch failure handling
   function_response_types = ["ReportBatchItemFailures"]
 }
