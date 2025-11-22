@@ -57,6 +57,66 @@ resource "aws_s3_bucket_notification" "data_bucket_notification" {
   depends_on = [aws_sqs_queue_policy.s3_notifications_queue_policy]
 }
 
+# Null resource to bundle Python dependencies for Spark jobs
+resource "null_resource" "spark_dependencies_bundle" {
+  # Trigger rebuilds when requirements.txt changes
+  triggers = {
+    requirements_hash = filemd5("${path.module}/spark_jobs/requirements.txt")
+  }
+
+  provisioner "local-exec" {
+    command = <<-EOT
+      #!/bin/bash
+      set -e
+      
+      # Create bundle directory in a consistent location
+      BUNDLE_DIR="${path.module}/spark_jobs/_spark_dependencies"
+      ZIP_FILE="${path.module}/spark_jobs/spark_dependencies.zip"
+      
+      echo "Creating bundle directory: $BUNDLE_DIR"
+      rm -rf "$BUNDLE_DIR" "$ZIP_FILE" 2>/dev/null || true
+      mkdir -p "$BUNDLE_DIR"
+      
+      
+      if [ -s "${path.module}/spark_jobs/requirements.txt" ]; then
+        echo "Installing Python dependencies..."
+        
+        pip3 install -r ${path.module}/spark_jobs/requirements.txt --target "$BUNDLE_DIR" --no-deps --quiet
+        
+        echo "Dependencies installed successfully"
+      else
+        echo "requirements.txt is empty or doesn't exist, creating empty marker file"
+        echo "# No dependencies required" > "$BUNDLE_DIR/no_dependencies.txt"
+      fi
+      cd "$BUNDLE_DIR"
+      zip -r "../spark_dependencies.zip" .
+      
+      echo "Dependencies bundle created successfully at: $ZIP_FILE"
+    EOT
+  }
+}
+
+# Upload the bundled dependencies to S3
+resource "aws_s3_object" "spark_dependencies_zip" {
+  bucket = aws_s3_bucket.data_bucket.bucket
+  key    = "spark_jobs/dependencies/spark_dependencies.zip"
+  source = "${path.module}/spark_jobs/spark_dependencies.zip"
+  
+  tags = local.common_tags
+  
+  # Ensure the bundle is created first
+  depends_on = [null_resource.spark_dependencies_bundle]
+}
+
+# Upload requirements.txt for reference
+resource "aws_s3_object" "spark_requirements" {
+  bucket = aws_s3_bucket.data_bucket.bucket
+  key    = "spark_jobs/requirements.txt"
+  source = "${path.module}/spark_jobs/requirements.txt"
+  
+  tags = local.common_tags
+}
+
 # S3 Bucket for EMR Serverless Logs
 resource "aws_s3_bucket" "emr_logs_bucket" {
   bucket = "${local.name_prefix}-emr-logs-bucket"

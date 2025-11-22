@@ -86,7 +86,7 @@ class TaskProcessor:
                 'sparkSubmit': {
                         'entryPoint': f's3://{DATA_BUCKET_NAME}/{script_path}',
                         'entryPointArguments': entry_point_args + [f"s3://{DATA_BUCKET_NAME}/raw/reddit/cryptocurrency/{partition}"] + [f"s3://{DATA_BUCKET_NAME}/processed/reddit/{partition}"],
-                        'sparkSubmitParameters': '--conf spark.executor.memory=2G --conf spark.executor.cores=2'
+                        'sparkSubmitParameters': f'--conf spark.executor.memory=2G --conf spark.executor.cores=2 --conf spark.submit.pyFiles=s3://{DATA_BUCKET_NAME}/spark_jobs/dependencies/spark_dependencies.zip'
                 }
             },
             configurationOverrides={
