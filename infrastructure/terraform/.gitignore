@@ -1,4 +1,4 @@
 .terraform
 .terraform.lock.hcl
 spark_dependencies.zip
-_spark_dependencies
+_spark_venv.tar.gz

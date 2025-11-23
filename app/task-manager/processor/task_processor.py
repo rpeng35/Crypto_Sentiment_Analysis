@@ -86,7 +86,7 @@ class TaskProcessor:
                 'sparkSubmit': {
                         'entryPoint': f's3://{DATA_BUCKET_NAME}/{script_path}',
                         'entryPointArguments': entry_point_args + [f"s3://{DATA_BUCKET_NAME}/raw/reddit/cryptocurrency/{partition}"] + [f"s3://{DATA_BUCKET_NAME}/processed/reddit/{partition}"],
-                        'sparkSubmitParameters': f'--conf spark.executor.memory=2G --conf spark.executor.cores=2 --conf spark.submit.pyFiles=s3://{DATA_BUCKET_NAME}/spark_jobs/dependencies/spark_dependencies.zip'
+                        'sparkSubmitParameters': ''
                 }
             },
             configurationOverrides={
@@ -94,7 +94,17 @@ class TaskProcessor:
                     {
                         'classification': 'spark-defaults',
                         'properties': {
-                            'spark.executor.instances': '2'
+                            'spark.executor.instances': '1',
+                            'spark.executor.memory': '2G',
+                            'spark.executor.cores': '2',
+                            'spark.dynamicAllocation.maxExecutors': '3',
+                            'spark.dynamicAllocation.initialExecutors': '1',
+                            'spark.executorEnv.PYSPARK_PYTHON': './environment/bin/pythonspark.dynamicAllocation.maxExecutors=3',
+                            'spark.emr-serverless.driverEnv.PYSPARK_PYTHON': './environment/bin/python',
+                            'spark.emr-serverless.driverEnv.PYSPARK_DRIVER_PYTHON': './environment/bin/python',
+                            'spark.executor.instances': '2',
+                            'spark.archives': f's3://{DATA_BUCKET_NAME}/spark_jobs/dependencies/spark_venv.tar.gz#environment'
+    
                         }
                     }
                 ]

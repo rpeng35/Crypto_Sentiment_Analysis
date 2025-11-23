@@ -66,32 +66,10 @@ resource "null_resource" "spark_dependencies_bundle" {
 
   provisioner "local-exec" {
     command = <<-EOT
-      #!/bin/bash
-      set -e
-      
-      # Create bundle directory in a consistent location
-      BUNDLE_DIR="${path.module}/spark_jobs/_spark_dependencies"
-      ZIP_FILE="${path.module}/spark_jobs/spark_dependencies.zip"
-      
-      echo "Creating bundle directory: $BUNDLE_DIR"
-      rm -rf "$BUNDLE_DIR" "$ZIP_FILE" 2>/dev/null || true
-      mkdir -p "$BUNDLE_DIR"
-      
-      
-      if [ -s "${path.module}/spark_jobs/requirements.txt" ]; then
-        echo "Installing Python dependencies..."
-        
-        pip3 install -r ${path.module}/spark_jobs/requirements.txt --target "$BUNDLE_DIR" --no-deps --quiet
-        
-        echo "Dependencies installed successfully"
-      else
-        echo "requirements.txt is empty or doesn't exist, creating empty marker file"
-        echo "# No dependencies required" > "$BUNDLE_DIR/no_dependencies.txt"
-      fi
-      cd "$BUNDLE_DIR"
-      zip -r "../spark_dependencies.zip" .
-      
-      echo "Dependencies bundle created successfully at: $ZIP_FILE"
+      docker build -t emr_deps:latest ${path.module}/spark_jobs
+      container_id=$(docker create emr_deps:latest)
+      docker cp $container_id:/output/pyspark_venv.tar.gz ${path.module}/spark_jobs/_spark_venv.tar.gz
+      docker rm $container_id
     EOT
   }
 }
@@ -99,22 +77,16 @@ resource "null_resource" "spark_dependencies_bundle" {
 # Upload the bundled dependencies to S3
 resource "aws_s3_object" "spark_dependencies_zip" {
   bucket = aws_s3_bucket.data_bucket.bucket
-  key    = "spark_jobs/dependencies/spark_dependencies.zip"
-  source = "${path.module}/spark_jobs/spark_dependencies.zip"
+  key    = "spark_jobs/dependencies/spark_venv.tar.gz"
+  source = "${path.module}/spark_jobs/_spark_venv.tar.gz"
   
   tags = local.common_tags
   
   # Ensure the bundle is created first
   depends_on = [null_resource.spark_dependencies_bundle]
-}
-
-# Upload requirements.txt for reference
-resource "aws_s3_object" "spark_requirements" {
-  bucket = aws_s3_bucket.data_bucket.bucket
-  key    = "spark_jobs/requirements.txt"
-  source = "${path.module}/spark_jobs/requirements.txt"
-  
-  tags = local.common_tags
+  lifecycle {
+    replace_triggered_by = [ null_resource.spark_dependencies_bundle ]
+  }
 }
 
 # S3 Bucket for EMR Serverless Logs
