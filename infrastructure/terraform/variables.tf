@@ -48,7 +48,7 @@ variable "emr_serverless_max_capacity" {
   })
   default = {
     cpu    = "32 vCPU"
-    memory = "80 GB"
+    memory = "80 GB"  
   }
 }
 
