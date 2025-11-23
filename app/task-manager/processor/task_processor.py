@@ -85,8 +85,7 @@ class TaskProcessor:
             jobDriver={
                 'sparkSubmit': {
                         'entryPoint': f's3://{DATA_BUCKET_NAME}/{script_path}',
-                        'entryPointArguments': entry_point_args + [f"s3://{DATA_BUCKET_NAME}/raw/reddit/cryptocurrency/{partition}"] + [f"s3://{DATA_BUCKET_NAME}/processed/reddit/{partition}"],
-                        'sparkSubmitParameters': ''
+                        'entryPointArguments': entry_point_args + [f"s3://{DATA_BUCKET_NAME}/raw/reddit/cryptocurrency/{partition}"] + [f"s3://{DATA_BUCKET_NAME}/processed/reddit/{partition}"]
                 }
             },
             configurationOverrides={
