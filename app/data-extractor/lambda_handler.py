@@ -10,7 +10,7 @@ def handle(event, context):
 
     reddit_posts = fetch_reddit_posts()
     for post in reddit_posts:
-        save_to_s3(post, source_name=f"reddit/{post['subreddit'].lower()}")
+        save_to_s3(post, source_name=f"reddit/cryptocurrency")
 
     return {
         "statusCode": 200,

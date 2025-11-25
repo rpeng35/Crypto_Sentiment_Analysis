@@ -54,7 +54,7 @@ resource "aws_lambda_event_source_mapping" "sqs_to_task_manager" {
   function_name    = aws_lambda_function.task_manager.arn
   
   # Batch settings for processing multiple messages together
-  batch_size                         = 50
+  batch_size                         = 60
   maximum_batching_window_in_seconds = 90
   
   scaling_config {
