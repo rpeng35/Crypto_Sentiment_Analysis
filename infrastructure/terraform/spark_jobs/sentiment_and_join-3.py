@@ -171,16 +171,10 @@ def load_coingecko_data(spark: SparkSession, input_s3: str) -> DataFrame:
            .agg(functions.avg("price_usd").alias("price_usd"), functions.count("*").alias("price_sample_count")) \
            .orderBy("coin", "ts_hour")
 
-    coin_count = df.groupBy("coin").count().collect()
-    for coin in coin_count:
-        print(f"Coin: {coin['coin']}, Count: {coin['count']} hours")
     return df
 
 
 def join_sentiment_with_price(reddit_df: DataFrame, price_df: DataFrame):
-    reddit_count = reddit_df.count()
-    price_count = price_df.count()
-    print(f"Reddit count: {reddit_count}, Price count: {price_count}")
     r = reddit_df.alias("r")
     p = price_df.alias("p")
 
@@ -193,15 +187,6 @@ def join_sentiment_with_price(reddit_df: DataFrame, price_df: DataFrame):
         functions.col("r.sentiment_label").alias("sentiment_label"),
         functions.col("r.sentiment_score").alias("sentiment_score"),
     )
-    joined_count = joined.count()
-
-    if reddit_count > 0:
-        join_rate = (joined_count / reddit_count) * 100
-
-        if join_rate < 50:
-            print(f"Join rate: {join_rate:.2f}%")
-    joined.select("coin", "sentiment_label", "price_usd").show(10)
-
     return joined
 
 def run_job(input_s3: str, output_s3: str):
@@ -221,16 +206,7 @@ def run_job(input_s3: str, output_s3: str):
     reddit_agg = aggregate_sentiment(reddit_prepared)
     price_df = load_coingecko_data(spark, input_s3)
 
-    print("Reddit rows per coin:")
-    reddit_prepared.groupBy("coin").count().show()
-
-    print("Price rows per coin:")
-    price_df.groupBy("coin").count().show()
-
     joined = join_sentiment_with_price(reddit_agg, price_df)
-
-    print("Joined rows per coin:")
-    joined.groupBy("coin").count().show()
     path_parts = input_s3.rstrip('/').split('/')
     bucket = path_parts[2]
     year, month, day, hour = path_parts[-4:]
