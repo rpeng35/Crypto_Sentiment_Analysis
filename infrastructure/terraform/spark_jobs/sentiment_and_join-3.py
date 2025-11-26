@@ -118,6 +118,26 @@ def prepare_reddit(reddit_df: DataFrame):
 
     return df
 
+def aggregate_sentiment(reddit_df: DataFrame):
+   df = reddit_df.filter(functions.col("coin").isNotNull())
+
+
+   agg = df.groupBy("coin").agg(
+       functions.sum(functions.when(functions.col("sentiment_label") == "positive", 1).otherwise(0)).alias("positive_count"),
+       functions.sum(functions.when(functions.col("sentiment_label") == "negative", 1).otherwise(0)).alias("negative_count"),
+       functions.avg(functions.col("sentiment_score")).alias("sentiment_score"),
+   )
+
+
+   agg = agg.withColumn(
+       "sentiment_label",
+       functions.when(functions.col("sentiment_score") >= 0.2, functions.lit("positive"))
+                .when(functions.col("sentiment_score") <= -0.2, functions.lit("negative"))
+                .otherwise(functions.lit("neutral")),
+   )
+
+   return agg.select("coin", "sentiment_label", "sentiment_score", "positive_count", "negative_count")
+
 def load_coingecko_data(spark: SparkSession, input_s3: str) -> DataFrame:
 
     path_parts = input_s3.rstrip('/').split('/')
@@ -157,17 +177,22 @@ def load_coingecko_data(spark: SparkSession, input_s3: str) -> DataFrame:
     return df
 
 
-def join_sentiment_with_price(reddit_df: DataFrame, price_df: DataFrame, join_type: str = "inner"):
+def join_sentiment_with_price(reddit_df: DataFrame, price_df: DataFrame):
     reddit_count = reddit_df.count()
     price_count = price_df.count()
     print(f"Reddit count: {reddit_count}, Price count: {price_count}")
-    # TODO: remove ts_hour from join
-    joined_df = reddit_df.join(price_df, on=["coin", "ts_hour"], how=join_type)
-    
-    # TODO: try to remove unnecessary columns especially large text fields after joining
-    output = ["id", "coin", "ts_hour", "price_usd", "price_sample_count", "sentiment_score", "subreddit", "title", "text", "sentiment_label", "upvotes", "num_comments", "sentiment"]
-    exist_output = [c for c in output if c in joined_df.columns]
-    joined = joined_df.select(exist_output)
+    r = reddit_df.alias("r")
+    p = price_df.alias("p")
+
+    joined_df = r.join(p, on=["coin"], how="inner")
+
+    joined = joined_df.select(
+        functions.col("coin"),
+        functions.col("p.price_usd").alias("price_usd"),
+        functions.col("p.price_sample_count").alias("price_sample_count"),
+        functions.col("r.sentiment_label").alias("sentiment_label"),
+        functions.col("r.sentiment_score").alias("sentiment_score"),
+    )
     joined_count = joined.count()
 
     if reddit_count > 0:
@@ -175,7 +200,7 @@ def join_sentiment_with_price(reddit_df: DataFrame, price_df: DataFrame, join_ty
 
         if join_rate < 50:
             print(f"Join rate: {join_rate:.2f}%")
-    joined.select("coin", "ts_hour", "sentiment_label", "price_usd").show(10)
+    joined.select("coin", "sentiment_label", "price_usd").show(10)
 
     return joined
 
@@ -193,6 +218,7 @@ def run_job(input_s3: str, output_s3: str):
         col("sentiment.sentiment_score").alias("sentiment_score"))
     
     reddit_prepared = prepare_reddit(reddit_sentiment_df)
+    reddit_agg = aggregate_sentiment(reddit_prepared)
     price_df = load_coingecko_data(spark, input_s3)
 
     print("Reddit rows per coin:")
@@ -201,18 +227,21 @@ def run_job(input_s3: str, output_s3: str):
     print("Price rows per coin:")
     price_df.groupBy("coin").count().show()
 
-    joined = join_sentiment_with_price(reddit_prepared, price_df, "inner")
+    joined = join_sentiment_with_price(reddit_agg, price_df)
 
     print("Joined rows per coin:")
     joined.groupBy("coin").count().show()
     path_parts = input_s3.rstrip('/').split('/')
-    bucket = path_parts[2] 
+    bucket = path_parts[2]
+    year, month, day, hour = path_parts[-4:]
     output_path = f"s3a://{bucket}/processed/joined/"
-    # TODO: group joined DF by coin and aggregate sentiment score and label (idk what's the label threshold tho)
-    out = (joined.withColumn("date", functions.to_date("ts_hour"))
-                .withColumn("hour", functions.date_format("ts_hour", "HH")))
 
-    # TODO: the output is still partitioned by ts_hour. Try to partition by coin + date from the input path
+    out = (
+        joined
+        .withColumn("date", functions.lit(f"{year}-{month}-{day}"))
+        .withColumn("hour", functions.lit(hour))
+    )
+
     (out
         .repartition("date", "hour", "coin")
            .write
