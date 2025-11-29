@@ -214,15 +214,17 @@ def run_job(input_s3: str, output_s3: str):
 
     out = (
         joined
-        .withColumn("date", functions.lit(f"{year}-{month}-{day}"))
+        .withColumn("year", functions.lit(year))
+        .withColumn("month", functions.lit(month))
+        .withColumn("day", functions.lit(day))
         .withColumn("hour", functions.lit(hour))
     )
 
     (out
-        .repartition("date", "hour", "coin")
+        .repartition("year", "month", "day", "hour")
            .write
            .mode("append")
-           .partitionBy("date", "hour", "coin")
+           .partitionBy("year", "month", "day", "hour")
            .parquet(output_path)
     )
 
