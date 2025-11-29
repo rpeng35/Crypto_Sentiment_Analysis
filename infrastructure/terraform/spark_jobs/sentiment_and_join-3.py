@@ -145,6 +145,7 @@ def load_coingecko_data(spark: SparkSession, input_s3: str) -> DataFrame:
     bucket = path_parts[2]  # Extract bucket name from s3://bucket/...
     coingecko_path = f"s3://{bucket}/raw/coingecko/*/{year}/{month}/{day}/{hour}"
     
+    
 
     df = spark.read.option("recursiveFileLookup", "true") \
          .option("mode", "PERMISSIVE") \
@@ -218,13 +219,14 @@ def run_job(input_s3: str, output_s3: str):
         .withColumn("month", functions.lit(month))
         .withColumn("day", functions.lit(day))
         .withColumn("hour", functions.lit(hour))
+        .withColumn("current_ts", functions.current_timestamp())
     )
 
     (out
-        .repartition("year", "month", "day", "hour")
+        .repartition("coin", "year", "month", "day", "hour")
            .write
            .mode("append")
-           .partitionBy("year", "month", "day", "hour")
+           .partitionBy("coin", "year", "month", "day", "hour")
            .parquet(output_path)
     )
 
