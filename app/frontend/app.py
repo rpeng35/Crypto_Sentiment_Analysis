@@ -220,7 +220,7 @@ if data_source == "DynamoDB":
 reload_requested = st.sidebar.button("Clear cache & reload")
 if reload_requested:
     load_data_from_dynamo.clear()
-    st.experimental_rerun()
+    st.rerun()
 
 try:
     if data_source == "Sample (demo)":
@@ -258,33 +258,63 @@ selected_coin_key = (
     coin_options.loc[coin_options["coin_display"] == selected_coin_display, "coin_key"].iloc[0]
 )
 
-interval_label = st.sidebar.radio(
-    "Aggregation interval",
-    options=("Hourly", "Daily"),
-    index=0,
-    help="Aggregates price and sentiment to smooth the visualizations.",
-)
-resample_rule = "H" if interval_label == "Hourly" else "D"
-
 min_date, max_date = _compute_date_range(dataset)
-date_filter = st.sidebar.date_input(
-    "Date range",
-    value=(min_date.date(), max_date.date()),
-    min_value=min_date.date(),
-    max_value=max_date.date(),
-)
 
-if isinstance(date_filter, (list, tuple)) and len(date_filter) == 2:
-    start_date, end_date = date_filter
-else:
-    start_date, end_date = min_date.date(), max_date.date()
+# Create datetime range inputs with separate date and time inputs
+st.sidebar.markdown("**DateTime range**")
 
-if start_date > end_date:
-    start_date, end_date = end_date, start_date
+st.sidebar.markdown("Start date & time")
+start_col1, start_col2 = st.sidebar.columns(2)
+with start_col1:
+    start_date = st.date_input(
+        "Date",
+        value=min_date.date(),
+        min_value=min_date.date(),
+        max_value=max_date.date(),
+        help="Select start date",
+        key="start_date"
+    )
+with start_col2:
+    start_time = st.time_input(
+        "Time",
+        value=min_date.time(),
+        help="Select start time",
+        key="start_time"
+    )
+
+st.sidebar.markdown("End date & time")
+end_col1, end_col2 = st.sidebar.columns(2)
+with end_col1:
+    end_date = st.date_input(
+        "Date",
+        value=max_date.date(),
+        min_value=min_date.date(),
+        max_value=max_date.date(),
+        help="Select end date",
+        key="end_date"
+    )
+with end_col2:
+    end_time = st.time_input(
+        "Time",
+        value=max_date.time(),
+        help="Select end time",
+        key="end_time"
+    )
+
+# Combine date and time into datetime objects
+start_datetime = datetime.combine(start_date, start_time)
+end_datetime = datetime.combine(end_date, end_time)
+
+# Ensure start is before end
+if start_datetime > end_datetime:
+    start_datetime, end_datetime = end_datetime, start_datetime
 
 mask_coin = dataset["coin_key"] == selected_coin_key
 if "timestamp" in dataset.columns:
-    mask_date = dataset["timestamp"].dt.date.between(start_date, end_date)
+    # Convert to timezone-aware datetime for comparison
+    start_ts = pd.Timestamp(start_datetime, tz='UTC')
+    end_ts = pd.Timestamp(end_datetime, tz='UTC')
+    mask_date = dataset["timestamp"].between(start_ts, end_ts, inclusive='both')
 else:
     mask_date = pd.Series(True, index=dataset.index)
 
@@ -298,7 +328,7 @@ aggregated = pd.DataFrame()
 if "timestamp" in filtered.columns:
     aggregated = (
         filtered.set_index("timestamp")
-        .resample(resample_rule)
+        .resample("H")
         .agg({"price_usd": "mean", "sentiment_score": "mean"})
         .dropna(how="all")
     )
@@ -314,7 +344,7 @@ sentiment_trend = pd.Series(dtype=float)
 if "timestamp" in filtered.columns:
     sentiment_trend = (
         filtered.set_index("timestamp")
-        .resample(resample_rule)["sentiment_score"]
+        .resample("H")["sentiment_score"]
         .mean()
         .dropna()
     )
@@ -420,7 +450,7 @@ with col_right:
             sentiment_trend.reset_index(),
             x="timestamp",
             y="sentiment_score",
-            title=f"{interval_label} average sentiment",
+            title=f"Hourly average sentiment",
             labels={"timestamp": "Timestamp", "sentiment_score": "Sentiment score"},
         )
         fig_trend.update_traces(line=dict(color="#f3722c", width=3))
