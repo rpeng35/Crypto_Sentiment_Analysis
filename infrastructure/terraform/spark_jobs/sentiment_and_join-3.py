@@ -1,13 +1,16 @@
 import os
+from datetime import datetime
+from typing import List
+from decimal import Decimal
 os.environ["PYTORCH_ENABLE_MPS_FALLBACK"] = "1"
 os.environ["TRANSFORMERS_OFFLINE"] = "1"
 os.environ["HF_HUB_OFFLINE"] = "1"
-
+import boto3
 import sys
 from pyspark.sql import SparkSession, DataFrame, functions, types
 from pyspark.sql.functions import col, pandas_udf, PandasUDFType
 from pyspark.sql.types import StructType, StructField, StringType, FloatType
-import argparse
+
 
 RAW_REDDIT_PATH = "raw/reddit/cryptocurrency"
 COIN_ALIASES = {
@@ -190,6 +193,22 @@ def join_sentiment_with_price(reddit_df: DataFrame, price_df: DataFrame):
     )
     return joined
 
+def write_to_dynamodb(rows: list, table_name: str):
+    dynamodb = boto3.resource('dynamodb', region_name='us-east-1')
+    table = dynamodb.Table(table_name)
+    current_ts = datetime.utcnow().isoformat()
+    for row in rows:
+        item = {
+            'coin': str(row['coin']),
+            'current_ts': str(current_ts),
+            'price_usd': Decimal(row['price_usd']),
+            'price_sample_count': int(row['price_sample_count']),
+            'sentiment_label': str(row['sentiment_label']),
+            'sentiment_score': Decimal(row['sentiment_score']),
+        }
+        table.put_item(TableName=table_name, Item=item)
+
+
 def run_job(input_s3: str, output_s3: str):
     spark = initialize_spark("SentimentAndJoin")
     
@@ -219,9 +238,8 @@ def run_job(input_s3: str, output_s3: str):
         .withColumn("month", functions.lit(month))
         .withColumn("day", functions.lit(day))
         .withColumn("hour", functions.lit(hour))
-        .withColumn("current_ts", functions.current_timestamp())
     )
-
+    out.cache()
     (out
         .repartition("coin", "year", "month", "day", "hour")
            .write
@@ -229,7 +247,12 @@ def run_job(input_s3: str, output_s3: str):
            .partitionBy("coin", "year", "month", "day", "hour")
            .parquet(output_path)
     )
-
+    output = out.select(functions.col("coin"),
+                        functions.col("price_usd").cast("string").alias("price_usd"),
+                        functions.col("price_sample_count"),
+                        functions.col("sentiment_label"),
+                        functions.col("sentiment_score").cast("string").alias("sentiment_score")).collect()
+    write_to_dynamodb(output, table_name="sparkling-water-dev-crypto-sentiment")
     print(f"Wrote joined data to {output_path}")
     spark.stop()
 
