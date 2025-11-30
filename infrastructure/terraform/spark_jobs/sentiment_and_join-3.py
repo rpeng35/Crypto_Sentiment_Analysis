@@ -32,15 +32,12 @@ def initialize_spark(app_name: str):
     return spark
 
 def build_sentiment_udf():
-
     # Define the schema for the UDF output
     sentiment_schema = StructType([
         StructField("sentiment_label", StringType()),
         StructField("sentiment_score", FloatType())
     ])
 
-    # Iterator-style pandas UDF
-    # @pandas_udf(sentiment_schema, functionType="iterator")
     @pandas_udf(sentiment_schema, functionType=PandasUDFType.SCALAR_ITER)
     def sentiment_udf(texts_iter):
         import pandas as pd
@@ -51,7 +48,7 @@ def build_sentiment_udf():
             model="./hf_model",
             tokenizer="./hf_model",
             device=-1,
-        )  # load once per worker
+        )
         for texts in texts_iter:
             labels, scores = [], []
             for t in texts.fillna(""):
@@ -60,8 +57,15 @@ def build_sentiment_udf():
                     scores.append(0.0)
                 else:
                     result = model(t[:512])[0]
-                    labels.append(result["label"].lower())
-                    scores.append(float(result["score"]))
+                    label = result["label"].lower()
+                    confidence = float(result["score"])
+                    if label == "positive":
+                        signed_score = confidence
+                    elif label == "negative":
+                        signed_score = -confidence
+                    
+                    labels.append(label)
+                    scores.append(signed_score)
             yield pd.DataFrame({"sentiment_label": labels, "sentiment_score": scores})
 
     return sentiment_udf
@@ -125,11 +129,13 @@ def aggregate_sentiment(reddit_df: DataFrame):
    df = reddit_df.filter(functions.col("coin").isNotNull())
 
 
+
    agg = df.groupBy("coin").agg(
        functions.sum(functions.when(functions.col("sentiment_label") == "positive", 1).otherwise(0)).alias("positive_count"),
        functions.sum(functions.when(functions.col("sentiment_label") == "negative", 1).otherwise(0)).alias("negative_count"),
        functions.avg(functions.col("sentiment_score")).alias("sentiment_score"),
    )
+
 
 
    agg = agg.withColumn(
@@ -139,7 +145,9 @@ def aggregate_sentiment(reddit_df: DataFrame):
                 .otherwise(functions.lit("neutral")),
    )
 
-   return agg.select("coin", "sentiment_label", "sentiment_score", "positive_count", "negative_count")
+   final_result = agg.select("coin", "sentiment_label", "sentiment_score", "positive_count", "negative_count")
+
+   return final_result
 
 def load_coingecko_data(spark: SparkSession, input_s3: str) -> DataFrame:
 
