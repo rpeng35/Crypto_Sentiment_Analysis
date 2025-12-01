@@ -27,7 +27,27 @@ app/ ==> each directory contains source codes for each lambda function except fr
 app/frontend ==> streamlit frontend
 
 
-## Prerequisites
+## Running the UI
+If you only want to run the UI
+
+1. **AWS CLI** installed and configured
+   ```bash
+   aws configure
+   ```
+2. **AWS Credentials** with appropriate permissions:
+   - DynamoDB Read access
+
+3. Install python dependencies
+   ```bash
+   pip3 install -r /app/frontend/requirements.txt
+   ```
+4. Run streamlit
+   ```bash
+   streamlit run app/frontend/app.py
+   ```
+
+   
+## Deployment Prerequisites
 
 Before deploying, ensure you have:
 
@@ -35,6 +55,7 @@ Before deploying, ensure you have:
    ```bash
    aws configure
    ```
+
 
 2. **Terraform** installed (version >= 1.2)
    ```bash
