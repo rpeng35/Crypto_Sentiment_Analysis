@@ -8,10 +8,7 @@ Tracks Reddit discussions and crypto prices to analyze sentiment trends in real-
 
 ## Architecture
 
-- Lambda for data extraction
-- S3 as data lake
-- EMR (Spark) for sentiment analysis
-- Streamlit dashboard for visualization
+<img width="877" alt="image" src="https://media.github.sfu.ca/user/4998/files/b9633f0d-d0b2-4e73-9894-70f2a4d43e47">
 
 ## Setup Instructions
 
