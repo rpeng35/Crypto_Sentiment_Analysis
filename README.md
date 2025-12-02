@@ -6,15 +6,15 @@
 
 Tracks Reddit discussions and crypto prices to analyze sentiment trends in real-time.
 
+Deployed with Render.com on URL
+
+**https://sparkling-water-public.onrender.com**
+
 ## Architecture
 
 <img width="877" alt="image" src="https://media.github.sfu.ca/user/4998/files/b9633f0d-d0b2-4e73-9894-70f2a4d43e47">
 
-## Setup Instructions
 
-1. `conda env create -f environment.yml`
-2. `python data_ingestion/coingecko_pipeline.py`
-3. (optional) `aws configure` for S3 access
 
 ## Repo Structure
 
